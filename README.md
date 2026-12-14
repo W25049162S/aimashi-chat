@@ -7,3 +7,4 @@
 流式读取改编自 https://github.com/Wojtekb30/JS-LLM-UI/tree/cd632b8 的 providers.js（Apache-2.0，见 LICENSE.txt）。提取 readSSE，改用 Chat Completions，重写中文界面、附件、历史记录和导出逻辑。第三方许可见 NOTICE.txt。
 联网默认自动匹配时效词，可手动开启或关闭。检索词发往必应、Google 新闻和维基百科，回复依据搜索摘要。思考参数由模型服务商执行。
 v5 支持直接生成 DOCX、XLSX、PPTX、PDF、PNG。PptxGenJS 4.0.1 用于构建可编辑演示文稿。图片由文本模型生成矢量图形后在本机转为 PNG。
+v6 集成 Fuse.js 7.1.0 (Apache-2.0) 和 Autosize 6.0.1 (MIT)，加入浏览器 Web Speech API 听写和朗读、Kimi 图片识字、会话置顶与搜索、输入草稿和浅色深色外观。音频可能由系统语音服务商处理。识别结果由用户核对后发送。
