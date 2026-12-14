@@ -9,7 +9,7 @@ function linesOf(node,depth=0){
  })
 }
 async function word(n){
- const d=await load('docx','docx.js'),children=[],ink='273D46',accent='B4491A'
+ const d=await load('docx','docx.js'),children=[],ink=n.project?.palette[1]||'273D46',accent=n.project?.palette[2]||'B4491A'
  const run=(text,size=22,color=ink,bold=false)=>new d.TextRun({text,size,color,bold,font:{ascii:'Calibri',eastAsia:'微软雅黑',hAnsi:'Calibri'}})
  const para=(text,o={})=>new d.Paragraph({spacing:{before:80,after:135,line:355},children:[run(text)],...o})
  const rule={style:d.BorderStyle.SINGLE,color:'DB7337',size:10,space:8}
@@ -30,10 +30,14 @@ async function word(n){
  else children.push(para(line,{widowControl:true,...(/^\s*(?:\d+\. |• )/.test(line)?{indent:{left:430,hanging:350}}:{})}))
  }
  }
+ if(n.project?.f){children.push(para('',{children:[run('经营假设与测算',28,accent,true)]}))
+ const f=n.project.f;children.push(para('首年销量 '+f.volume+' 件，单价 '+f.price+' 元，单位变动成本 '+f.cost+' 元，年固定成本 '+f.fixed+' 元，销量年增长 '+f.growth+'%。以下为用户假设推算，不代表实际业绩。'))
+ f.rows.forEach(([vol,rev,profit],i)=>children.push(para('第 '+(i+1)+' 年    销量 '+vol+' 件    收入 '+rev.toFixed(2)+' 元    简化经营结余 '+profit.toFixed(2)+' 元')))}
+ if(n.project?.refs.length){children.push(para('',{children:[run('资料索引',28,accent,true)]}));n.project.refs.forEach((r,i)=>children.push(para('',{children:[run('〔资料'+(i+1)+'〕'+r.title+'  ',20),new d.ExternalHyperlink({link:r.url,children:[run('查看原文',20,accent)]})]})))}
  return d.Packer.toBlob(new d.Document({sections:[{properties:{page:{margin:{left:1250,right:1250,top:1280,bottom:1260}}},headers:{default:new d.Header({children:[para('',{children:[run('HERMÈS    /    AI',18,accent,true)]})]})},footers:{default:new d.Footer({children:[new d.Paragraph({alignment:d.AlignmentType.RIGHT,children:[new d.TextRun({children:[d.PageNumber.CURRENT],color:ink,size:18})]})]})},children}]}))
 }
 async function workbook(n,text){
- let w=new (await excel()).Workbook()
+ let w=new (await excel()).Workbook();if(n.project)financial(w,n.project)
  function sheet(name,rows,table){
  const s=w.addWorksheet(name,{properties:{tabColor:{argb:'FFC95E24'}}})
  const numeric=/^-?(?:0|[1-9]\d{0,12})(?:\.\d+)?$/
@@ -96,6 +100,7 @@ let p=document.createElement('p');p.textContent='微信若限制下载，请在 
 async function deck(n){
  const P=await load('PptxGenJS','pptxgen.bundle.js'),ppt=new P()
  ppt.layout='LAYOUT_WIDE';ppt.author='爱马仕 AI';ppt.theme={headFontFace:'Microsoft YaHei',bodyFontFace:'Microsoft YaHei',lang:'zh-CN'}
+ if(n.project&&studioSlides(ppt,n,n.project))return new Blob([await ppt.write({outputType:'arraybuffer',compression:true})],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'})
  const blocks=[];let current
  const add=title=>{current={title,lines:[]};blocks.push(current)}
  for(let node of n.children){
@@ -164,4 +169,121 @@ export async function illustration(raw){
  root.setAttribute('width',c.width);root.setAttribute('height',c.height)
  const img=new Image(),url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)],{type:'image/svg+xml'}))
  try{img.src=url;await img.decode();c.getContext('2d').drawImage(img,0,0);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('图片生成失败')),'image/png'))}finally{URL.revokeObjectURL(url)}
+}
+
+function financial(w,p){
+ const f=p.f,ink=p.palette[1],accent=p.palette[2]
+ if(f){
+ const s=w.addWorksheet('三年测算',{properties:{tabColor:{argb:'FF'+accent}}})
+ s.columns=[{width:30},{width:21},{width:21},{width:21},{width:45}]
+ const labels=['年度经营测算','销量年增速','销量（件）','单价（元）','单位变动成本（元）','固定成本（元）','收入（元）','变动成本（元）','贡献毛益（元）','简化经营结余（元）','盈亏平衡销量（件）']
+ const notes=['蓝色为可编辑假设','首年为基准年','逐年取整','默认不变','默认不变','默认不变','销量 × 单价','销量 × 单位变动成本','收入扣除变动成本','未计税费、融资及其他损益','按单位贡献向上取整']
+ const base=[null,0,f.volume,f.price,f.cost,f.fixed]
+ const F=(formula,result)=>({formula,result})
+ labels.forEach((label,i)=>{
+ let values=[label]
+ for(let j=0;j<3;j++){
+ const col='BCD'[j],pre='ABC'[j],v=f.rows[j][0],margin=f.price-f.cost
+ let val
+ if(!i)val='第'+(j+1)+'年'
+ else if(i===1)val=j?f.growth/100:'—'
+ else if(i===2)val=j?F('ROUND('+pre+'3*(1+'+col+'2),0)',v):v
+ else if(i<6)val=j?F(pre+(i+1),base[i]):base[i]
+ else if(i===6)val=F(col+'3*'+col+'4',v*f.price)
+ else if(i===7)val=F(col+'3*'+col+'5',v*f.cost)
+ else if(i===8)val=F(col+'7-'+col+'8',v*margin)
+ else if(i===9)val=F(col+'9-'+col+'6',v*margin-f.fixed)
+ else val=F('IF('+col+'4>'+col+'5,ROUNDUP('+col+'6/('+col+'4-'+col+'5),0),"不可达")',margin>0?Math.ceil(f.fixed/margin):'不可达')
+ values.push(val)
+ }
+ values.push(notes[i]);let r=s.addRow(values);r.height=i?30:40
+ r.eachCell((cell,j)=>{
+ let input=j===2&&i>=2&&i<=5||i===1&&j>2&&j<5
+ cell.font={name:'微软雅黑',size:11,bold:!i||i===9,color:{argb:'FF'+(!i?'FFFFFF':input?'155BB3':i===9?accent:ink)}}
+ cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(!i?ink:input?'EAF4FF':i===9?'F6EDE0':i%2?'F1F5F6':'FFFFFF')}}
+ cell.alignment={vertical:'middle',horizontal:j===1||j===5?'left':'right',indent:1}
+ if(j>1&&j<5)cell.numFmt=i===1?'0.0%':i===2||i===10?'#,##0':'#,##0.00;[Red](#,##0.00);0.00'
+ })
+ })
+ s.views=[{state:'frozen',xSplit:1,ySplit:1,showGridLines:false}]
+ s.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1}
+ w.calcProperties.fullCalcOnLoad=true
+ }
+ if(p.refs.length){
+ let s=w.addWorksheet('资料索引');s.columns=[{width:14},{width:75},{width:45}]
+ s.addRow(['编号','标题或数据','原始链接'])
+ p.refs.forEach((r,i)=>s.addRow([i+1,r.title,{text:'查看原文',hyperlink:r.url}]))
+ s.eachRow((r,i)=>{r.height=52;r.alignment={wrapText:true,vertical:'middle'};r.font={name:'微软雅黑',bold:i===1,color:{argb:'FF'+ink}}})
+ }
+}
+function studioSlides(ppt,n,p){
+ const [,ink,accent]=p.palette,paper='FBF9F4',font='Microsoft YaHei'
+ const sections=[];let unit
+ for(let x of n.children){
+ if(x.tagName==='H2'||x.tagName==='H3'){unit={name:x.textContent,points:[],note:[]};sections.push(unit)}
+ else if(unit&&['UL','OL'].includes(x.tagName))unit.points.push(...Array.from(x.children,c=>c.innerText.trim()))
+ else if(unit&&x.tagName!=='TABLE')unit.note.push(x.innerText.trim())
+ }
+ if(!sections.length)return false
+ ppt.title=p.title
+ let page=0
+ function start(dark=false){
+ let slide=ppt.addSlide();page++
+ slide.background={color:dark?ink:paper}
+ function text(t,x,y,w,h,size,color=dark?paper:ink,bold=false,more={}){slide.addText(String(t),{x,y,w,h,fontFace:font,fontSize:size,bold,color,margin:0,fit:'shrink',valign:'middle',...more})}
+ function rect(x,y,w,h,color){slide.addShape(ppt.ShapeType.rect,{x,y,w,h,fill:{color},line:{transparency:100}})}
+ rect(.78,.62,.58,.055,accent);text(p.title,1.55,.44,8.8,.38,11,undefined,true)
+ text('HERMÈS    /    '+String(page).padStart(2,'0'),10.3,.44,2.2,.38,11,undefined,true,{align:'right'})
+ return {slide,text,rect}
+ }
+ {
+ const {text,rect}=start(true)
+ for(let i=0;i<15;i++){let t=i/14;rect(8.2+i*.296,1.5+1.17*Math.sin(t*3.14),.19,5.1-1.17*Math.sin(t*3.14),i%4===0?paper:accent)}
+ text(p.title,.79,1.96,7.08,2.15,42,paper,true)
+ text(n.querySelector('p')?.innerText.slice(0,95).replace(/[。.!！]$/,'')||'商业提案',.83,4.34,6.9,1.55,18,paper)
+ rect(.8,6.55,6.55,.045,accent)
+ }
+ sections.forEach(({name,points,note},i)=>{
+ let dark=i%4===2,{slide,text,rect}=start(dark)
+ const items=(points.length?points:note.join('').split(/[。；]/).filter(Boolean)).slice(0,4)
+ const lead=note.join('').split(/[。！？]/)[0]
+ text(name,.76,1.12,11.85,1.14,31,undefined,true)
+ slide.addNotes([...note,...points].join('\n'))
+ if(i%4===3&&items.length===3){
+ const w=3.95
+ if(lead)text(lead.slice(0,75),.8,2.42,11.75,.85,17)
+ rect(1,4.02,10.9,.018,ink)
+ items.forEach((t,j)=>{let x=.86+j*w;slide.addShape(ppt.ShapeType.ellipse,{x,y:3.83,w:.4,h:.4,fill:{color:accent},line:{transparency:100}})
+ text('0'+(j+1),x,4.48,w-.5,.6,19,accent,true)
+ text(t,x,5.19,w-.38,1.55,18,ink,true,{valign:'top'})})
+ }else if(i%2===0&&lead){
+ rect(.8,2.7,4.24,3.95,dark?paper:ink)
+ text(lead.slice(0,80),1.12,3,3.58,3.24,20,dark?ink:paper,true)
+ let step=4/Math.max(1,items.length)
+ items.forEach((t,j)=>{let y=2.68+j*step;rect(5.52,y,6.93,.015,accent);text('0'+(j+1),5.55,y,.7,step,15,dark?paper:accent,true);text(t,6.29,y,6.12,step,17)})
+ }else{
+ if(lead)text(lead.slice(0,88),.8,2.36,11.7,1,17)
+ let w=11.9/Math.max(1,items.length)
+ items.forEach((t,j)=>{let x=.8+j*w;rect(x,3.84,w-.32,.05,accent);text('0'+(j+1),x,4.03,w-.4,.7,23,dark?paper:accent,true);text(t,x,4.98,w-.35,1.6,17,undefined,true,{valign:'top'})})
+ }
+ })
+ if(p.f){
+ const {text:metric,rect:block}=start(true),f=p.f
+ metric('首年经营假设',.8,1.1,11.4,1,32,paper,true)
+ const margin=f.price-f.cost
+ const nums=[['每件贡献',(margin).toLocaleString()+' 元'],['年固定成本',(f.fixed/10000).toLocaleString(undefined,{maximumFractionDigits:6})+' 万元'],['盈亏平衡销量',margin>0?Math.ceil(f.fixed/margin).toLocaleString()+' 件':'不可达']]
+ nums.forEach(([label,value],i)=>{let x=.82+3.95*i;block(x,3.04,3.54,.04,accent);metric(label,x,3.33,3.5,.64,16,paper);metric(value,x,4.07,3.55,1,27,paper,true)})
+ metric('按单价 '+f.price+' 元、单位变动成本 '+f.cost+' 元推算。未计税费、融资及其他损益。',.83,6.39,11.55,.55,14,paper)
+ let {slide,text}=start(),labels=['第 1 年','第 2 年','第 3 年']
+ text('收入与经营结余测算',.8,1.03,11.6,.8,30,ink,true)
+ slide.addChart(ppt.ChartType.bar,['收入','经营结余'].map((name,j)=>({name,labels,values:p.f.rows.map(r=>+r[j+1].toFixed(2))})),{x:.75,y:2,w:11.82,h:4.47,barDir:'col',barGrouping:'clustered',chartColors:[ink,accent],showLegend:true,legendPos:'b',showValue:true,dataLabelPosition:'outEnd',dataLabelFormatCode:'#,##0',valAxisLabelFormatCode:'#,##0',valGridLine:{color:'D8DED9',size:.6},catAxisLabelFontFace:font,valAxisLabelFontFace:font,showCatName:false})
+ text('单位：元。按输入假设测算，经营结余为收入扣除变动及固定成本，未计税费和融资。',.85,6.7,11.6,.4,12)
+ }
+ if(p.refs.length){
+ const {text,rect}=start()
+ text('数据与研究线索',.8,1,11,.9,29,ink,true)
+ text('点击标题查看原始资料。宏观数据仅作背景，研究题录不代表已验证的结论。',.8,6.78,11.7,.44,12)
+ p.refs.forEach((r,i)=>{rect(.8,2.2+i*1.13,11.6,.015,accent);text('0'+(i+1),.8,2.2+i*1.13,.8,1,15,accent,true);text(r.title,1.64,2.2+i*1.13,10.7,1,14,ink,false,{hyperlink:{url:r.url}})})
+ }
+ return true
 }
