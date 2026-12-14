@@ -8,3 +8,4 @@
 联网默认自动匹配时效词，可手动开启或关闭。检索词发往必应、Google 新闻和维基百科，回复依据搜索摘要。思考参数由模型服务商执行。
 v5 支持直接生成 DOCX、XLSX、PPTX、PDF、PNG。PptxGenJS 4.0.1 用于构建可编辑演示文稿。图片由文本模型生成矢量图形后在本机转为 PNG。
 v6 集成 Fuse.js 7.1.0 (Apache-2.0) 和 Autosize 6.0.1 (MIT)，加入浏览器 Web Speech API 听写和朗读、Kimi 图片识字、会话置顶与搜索、输入草稿和浅色深色外观。音频可能由系统语音服务商处理。识别结果由用户核对后发送。
+v7 联网诊断使用固定的维基百科测试词。Markdown-it 15.0.3 负责列表与表格，string-width 7.2.0 计算中英文列宽。客户端文件生成源码 export7.js，esbuild 打包时 external:./pdf.min.js。
