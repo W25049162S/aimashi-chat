@@ -27,3 +27,9 @@ node tools/check.mjs --live
 ## 发布前
 
 基线缺少 package.json、依赖锁和完整构建命令。先找回构建配置，核对 app.js 和 files.js 的生成过程，再调整源码或移动资源。同步更新页面与动态加载的版本号。保留 .nojekyll。检查新会话、流式取消、附件预览、文档导出和手机窄屏。独立云服务需另行核实管理权限。禁止把密钥、用户对话、附件或本机交接记录提交到公开站点。
+
+## 安卓微信 v8.2
+
+Android 与 MicroMessenger 同时匹配时，页面加载 compat/wechat.js。其他浏览器沿用 app.js。兼容包从已发布的 app.js、files.js 和 compat/start.js 生成。使用 esbuild 0.28.2，在 PATH 中提供 esbuild 或设置 ESBUILD 指向可执行文件。运行 node tools/build-wechat.mjs。若压缩产物中的存储函数改名，需先复核替换位置。升级缓存参数时同步调整 index.html、构建脚本及 tools/check.mjs。
+
+使用 jsdom 29.1.1 运行 node tests/wechat.cjs。测试只模拟 DOM、浏览器标识、存储故障和网络响应。发布后在安卓微信内实测链接跳转、键盘、切换模型、收发消息与附件。微信平台的域名限制和云端的网络可用性需要独立验证。

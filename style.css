@@ -59,3 +59,11 @@ html{overscroll-behavior:none}body{position:relative;inset:auto;top:0!important;
 @media(max-width:650px){#business{max-width:440px;padding:16px 17px;gap:4px}#business b{font-size:20px}#business span{font-size:10px;letter-spacing:2px}#business em{font-size:12px}#business svg{width:32%;right:0}#brief{padding:22px 15px}#scenes{grid-template-columns:repeat(2,1fr);gap:5px}#scenes button{min-height:38px}#palettes{gap:4px}#palettes button{gap:4px;font-size:13px}#palettes i{width:12px;height:12px}.crest svg{height:54px;width:54px}#welcome small{margin:4px 0}h1{margin-bottom:13px;font-size:24px}.grid button{padding:9px 3px}}
 @media(max-height:730px){#welcome .crest,#welcome small{display:none}#business{padding:12px 16px}.grid button{padding:6px 2px}#welcome h1{font-size:22px;margin-bottom:10px}#welcome{padding:8px 16px}}
 @media(max-height:610px){#welcome h1,#business span{display:none}}
+.wx-android body{height:var(--wx-height,100vh);width:100%}
+.wx-android main{min-height:0}
+.wx-android footer{flex-shrink:0}
+.wx-android dialog:not([open]){display:none}
+.wx-android dialog{max-height:82vh;max-width:94vw}
+.wx-android .modal-open dialog[open]{display:block;position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;box-shadow:0 0 0 100vmax #0006}
+.wx-android .modal-open>aside,.wx-android .modal-open>main,.wx-android .modal-open>header,.wx-android .modal-open>footer{pointer-events:none}
+.wx-android button{touch-action:manipulation}

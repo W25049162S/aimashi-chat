@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf9f6"><title>爱马仕 · AI 助手</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=8.2">
 <body><aside><div class="brand"><b>爱马仕</b><span>HERMÈS AI</span></div><button id="newSide"><i data-lucide="square-pen"></i>新对话</button><button id="suiteSide"><i data-lucide="presentation"></i>办公工作室</button><button id="searchBtn"><i data-lucide="search"></i>搜索对话<kbd>Ctrl K</kbd></button><h3>最近对话</h3><div id="recents"></div><button id="sideSettings"><i data-lucide="settings-2"></i>偏好设置</button></aside><header><button id="historyBtn" aria-label="历史对话"><i data-lucide="panel-left"></i></button><b>爱马仕</b><button id="models"><span id="modelName">选择模型</span><i data-lucide="chevron-down"></i></button><div style="flex:1"></div><button id="fresh" aria-label="新对话"><i data-lucide="square-pen"></i></button><button id="settings" aria-label="偏好设置"><i data-lucide="settings-2"></i></button></header>
 <main><section id="welcome"><div class="crest" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none"><defs><linearGradient id="leather" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#f5984e"/><stop offset=".6" stop-color="#d56521"/><stop offset="1" stop-color="#b93d0c"/></linearGradient></defs><rect x="6" y="6" width="84" height="84" rx="26" fill="url(#leather)"/><rect x="11" y="11" width="74" height="74" rx="21" stroke="#ffe4be" stroke-width="1.1" stroke-dasharray="3 3"/><g fill="#fff7e7"><path d="M24 24h19v2l-6 2v40l6 2v2H24v-2l6-2V28l-6-2zM53 24h19v2l-6 2v40l6 2v2H53v-2l6-2V28l-6-2z"/><path d="M35 47q12 0 13-12 1 12 13 12v2q-12 0-13 12-1-12-13-12Z"/></g></svg></div><small>HERMÈS &nbsp; / &nbsp; AI</small><h1>今天，想聊点什么？</h1>
 <button id="business"><span>BUSINESS STUDIO</span><b>商业计划书</b><em>路演 PPT · 经营测算 · 更多办公场景</em><svg viewBox="0 0 190 115" aria-hidden="true"><rect x="0" y="30" width="6" height="104" fill="#F6EBD8"/><rect x="10" y="35" width="6" height="104" fill="#EF803B"/><rect x="20" y="39" width="6" height="104" fill="#EF803B"/><rect x="30" y="43" width="6" height="104" fill="#EF803B"/><rect x="40" y="47" width="6" height="104" fill="#F6EBD8"/><rect x="50" y="50" width="6" height="104" fill="#EF803B"/><rect x="60" y="52" width="6" height="104" fill="#EF803B"/><rect x="70" y="54" width="6" height="104" fill="#EF803B"/><rect x="80" y="55" width="6" height="104" fill="#F6EBD8"/><rect x="90" y="55" width="6" height="104" fill="#EF803B"/><rect x="100" y="54" width="6" height="104" fill="#EF803B"/><rect x="110" y="52" width="6" height="104" fill="#EF803B"/><rect x="120" y="50" width="6" height="104" fill="#F6EBD8"/><rect x="130" y="47" width="6" height="104" fill="#EF803B"/><rect x="140" y="43" width="6" height="104" fill="#EF803B"/><rect x="150" y="39" width="6" height="104" fill="#EF803B"/><rect x="160" y="34" width="6" height="104" fill="#F6EBD8"/><rect x="170" y="30" width="6" height="104" fill="#EF803B"/><rect x="180" y="25" width="6" height="104" fill="#EF803B"/></svg></button><div class="grid"><button id="quickScan"><i data-lucide="scan-line"></i>拍照识字</button><button data-task="请梳理这份文件的重点，列出结论和行动建议。" data-input="files"><i data-lucide="files"></i>解读文件</button><button data-format="Excel" data-task="请用 Markdown 表格整理以下信息，便于导出为 Excel："><i data-lucide="table-2"></i>制作表格</button><button data-format="Word" data-task="请帮我撰写一份结构清晰的正式文档，主题是："><i data-lucide="pen-line"></i>起草文档</button><button data-format="PPT" data-task="请制作一份 PPT，主题是："><i data-lucide="presentation"></i>制作 PPT</button><button data-format="PNG" data-task="请帮我画一幅图，内容是："><i data-lucide="image"></i>生成图片</button></div></section><article></article></main>
@@ -39,4 +39,25 @@
 <dialog id="formatPanel"><h2>回复格式</h2><div class="choices" id="formats"></div><p>为本次消息选择格式。完成后可直接下载或分享。画图支持矢量插画、海报和图表。</p></dialog><dialog id="info"><h2>偏好设置</h2><h3>外观</h3><div class="pair"><button data-mode="system">跟随系统</button><button data-mode="light">浅色</button><button data-mode="dark">深色</button></div><h3>使用说明</h3><p>点麦克风听写，核对后放入输入框。点加号可上传文件或提取图片文字。</p><p>点击顶部模型名称即可切换。发送图片时自动使用 Kimi。支持 Word（.docx）、Excel（.xlsx）和文字版 PDF，扫描件请上传图片。</p><p>聊天记录只保存在当前浏览器，清除浏览器数据或使用无痕模式可能丢失记录。不同设备和浏览器之间不会同步。</p><p>发送时，近期对话与所选附件内容会经云端服务提交给模型服务商。请勿上传敏感信息。</p><button id="manage" class="primary">管理本机记录</button></dialog>
 <dialog id="chooser"><h2>切换模型</h2><div id="list"></div></dialog>
 <dialog id="history"><h2>历史对话</h2><input id="findChat" type="search" placeholder="搜索标题、提问和回复" autocomplete="off"><p>记录仅保存在此浏览器，清理浏览器数据会移除记录。</p><div id="records"></div><button id="clear">清空历史</button></dialog>
-<script type="module" src="app.js?v=8.1"></script></body></html>
+<script>
+(function(){
+  var script=document.createElement('script')
+  if(/Android/i.test(navigator.userAgent)&&/MicroMessenger/i.test(navigator.userAgent)){
+    document.documentElement.classList.add('wx-android')
+    window.wechatError=function(){
+      if(window.wechatReady)return
+      var hint=document.getElementById('hint')
+      hint.textContent='页面加载失败，请点击刷新重试'
+      hint.onclick=function(){location.reload()}
+    }
+    script.onerror=window.wechatError
+    script.src='compat/wechat.js?v=8.2'
+    document.getElementById('hint').textContent='正在加载对话…'
+    setTimeout(function(){if(!window.wechatReady)window.wechatError()},15000)
+  }else{
+    script.type='module'
+    script.src='app.js?v=8.1'
+  }
+  document.body.appendChild(script)
+})()
+</script></body></html>
