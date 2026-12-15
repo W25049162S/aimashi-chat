@@ -16,8 +16,8 @@ if(location.hash.startsWith('#activate='))history.replaceState(null,'',location.
 try{
  const old=JSON.parse(localStorage.hermesCfg||'{}')
  if(pinned.includes(old?.model))cfg.model=old.model
- if(Object.hasOwn(levels,old?.effort))cfg.effort=old.effort
- if(Object.hasOwn(modes,old?.web))cfg.web=old.web
+ if(Object.prototype.hasOwnProperty.call(levels,old?.effort))cfg.effort=old.effort
+ if(Object.prototype.hasOwnProperty.call(modes,old?.web))cfg.web=old.web
  delete localStorage.hermesToken
  await set('hermesSafe',null)
  chats=await get('hermesChats')||[];chats.forEach((c,i)=>{c.uid||='legacy-'+i+'-'+c.items[0].text.length})
@@ -49,7 +49,12 @@ function references(d,m){
 click('settings',()=>show('info'))
 click('manage',()=>id('historyBtn').click())
 async function api(path,opts){
- const r=await fetch('https://aimashi-chat-service.steadythrush2.chatgpt.site/chat',{...opts,credentials:'omit',redirect:'error',referrerPolicy:'origin'})
+ let r
+ try { r=await fetch('https://aimashi-chat-service.steadythrush2.chatgpt.site/chat',{...opts,credentials:'omit',redirect:'error',referrerPolicy:'origin'}) }
+ catch (err) {
+   if (opts.signal?.aborted) throw err
+   throw Error(navigator.onLine === false ? '设备已离线，请连接网络后重发' : '无法访问云端入口（N1）。请切换 Wi-Fi 或移动数据后重发')
+ }
  if(!r.ok)throw Error(({424:'未检索到资料，请换关键词或关闭联网后再试',400:'当前模型无法处理此内容，图片请尝试 Kimi',413:'附件或上下文过大，请新建对话或减少附件',429:'服务商暂时繁忙，请稍后重试',403:'当前网络访问受限，请换个网络重试'})[r.status]||'服务暂不可用，请稍后再试')
  return r
 }
@@ -402,7 +407,7 @@ controller=new AbortController();id('send').textContent='■';id('send').setAttr
 try{
 let messages=chat.items.slice(-13).map(message);if(!answer.model.startsWith('kimi'))for(let item of messages)if(Array.isArray(item.content))item.content=item.content[0].text
 if(checking){answer.query='维基百科 Wikipedia';messages=[{role:'user',content:'请只回答 Wikipedia 的中文名称。'}]}
-if(job)messages=messages.slice(-1);let last=messages.at(-1),instructions=job?jobPrompt(job):checking?'':writing(types)+directives(types)
+if(job)messages=messages.slice(-1);let last=messages[messages.length-1],instructions=job?jobPrompt(job):checking?'':writing(types)+directives(types)
 if(typeof last.content==='string')last.content+=instructions;else last.content[0].text+=instructions
 function fits(ms){let chars=0,pics=0;for(let m of ms){if(typeof m.content==='string')chars+=m.content.length;else for(let x of m.content){if(x.type==='text')chars+=x.text.length;else pics++}}return chars<=60000&&pics<=5&&new Blob([JSON.stringify(ms)]).size<9900000}
 while(messages.length>1&&!fits(messages))messages.splice(0,2)
@@ -418,7 +423,7 @@ if(checking&&answer.sources?.length){
 }
 if(!answer.text)throw Error('模型未返回文本，请更换聊天模型')
 hint()
-}catch(e){hint(controller.signal.aborted?'已停止或请求超时':e instanceof TypeError?'未连上云端服务，问题已保留。请在 Safari 打开或更换网络重试':e.message);if(types.length||checking)answer.text='';if(answer.text)answer.text+='\n\n[回复中断]'}
+}catch(e){hint(controller.signal.aborted?'已停止或请求超时':e instanceof TypeError?'消息处理或接收中断（C1），请刷新后重试':e.message);if(types.length||checking)answer.text='';if(answer.text)answer.text+='\n\n[回复中断]'}
 finally{clearTimeout(timer);controller=null;id('send').setAttribute('aria-label','发送');id('send').innerHTML='<i data-lucide="send-horizontal"></i>';icons();if(answer.text){selectFormat('auto');if(!chat.uid){try{sessionStorage.removeItem('am-draft-new')}catch{}chat.uid=Date.now().toString(36)}chat.updated=Date.now();writeDraft();chat.items.push(answer);chats=[chat,...chats.filter(x=>x!==chat)];persist()}else{chat.items.pop();files=user.files;q.value=user.text;writeDraft();autosize.update(q);chips()}draw()}}
 click('send',send);q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}}
 

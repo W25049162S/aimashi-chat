@@ -1,8 +1,12 @@
 // Adapted from Wojtekb30/JS-LLM-UI cd632b8 (Apache-2.0). Extracted stream reader for Chat Completions.
 export async function readSSE(response, onEvent, signal) {
-    if (!response.body) throw new Error("This browser did not expose a streaming response body.");
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
+    const buffered = !response.body || typeof response.body.getReader !== 'function' || typeof TextDecoder === 'undefined';
+    function checkAbort() {
+      if (signal && signal.aborted) throw signal.reason || new DOMException('已停止', 'AbortError');
+    }
+    checkAbort();
+    const reader = buffered ? null : response.body.getReader();
+    const decoder = buffered ? null : new TextDecoder();
     let buffer = "";
     let data = [];
     let event = "";
@@ -20,9 +24,10 @@ export async function readSSE(response, onEvent, signal) {
     }
     try {
       while (true) {
-        signal?.throwIfAborted();
-        const chunk = await reader.read();
-        buffer += decoder.decode(chunk.value, { stream: !chunk.done });
+        checkAbort();
+        const chunk = buffered ? {done:true} : await reader.read();
+        buffer += buffered ? await response.text() : decoder.decode(chunk.value, { stream: !chunk.done });
+        checkAbort();
         if (buffer.length + data.join("\n").length > 2000000) throw new Error("Provider stream event exceeds the 2 MB client limit.");
         let end;
         while ((end = buffer.indexOf("\n")) !== -1) {
@@ -34,9 +39,9 @@ export async function readSSE(response, onEvent, signal) {
       if (buffer) line(buffer.replace(/\r$/, ""));
       dispatch();
     } finally {
-      await reader.cancel().catch(() => {});
-      reader.releaseLock();
+      if (reader) {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
     }
   }
-
-  

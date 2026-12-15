@@ -24,3 +24,13 @@ test('取消请求后停止读取', async () => {
   const signal = AbortSignal.abort()
   await assert.rejects(readSSE(new Response(''), () => {}, signal), {name:'AbortError'})
 })
+test('旧版浏览器仅提供 aborted 属性时仍能读取', async () => {
+  const events = []
+  await readSSE(new Response('data: {"ok":true}\n\n'), e => events.push(e), {aborted:false})
+  assert.deepEqual(events,[{ok:true}])
+})
+test('没有可读流时从同一响应接收完整文本', async () => {
+  const events = []
+  await readSSE({text:async ()=>'data: {"字":"好"}\r\n\r\ndata: [DONE]\n\n'}, e=>events.push(e))
+  assert.deepEqual(events,[{字:'好'}])
+})
