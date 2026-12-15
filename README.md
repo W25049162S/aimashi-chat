@@ -10,3 +10,7 @@ v5 支持直接生成 DOCX、XLSX、PPTX、PDF、PNG。PptxGenJS 4.0.1 用于构
 v6 集成 Fuse.js 7.1.0 (Apache-2.0) 和 Autosize 6.0.1 (MIT)，加入浏览器 Web Speech API 听写和朗读、Kimi 图片识字、会话置顶与搜索、输入草稿和浅色深色外观。音频可能由系统语音服务商处理。识别结果由用户核对后发送。
 v7 联网诊断使用固定的维基百科测试词。Markdown-it 15.0.3 负责列表与表格，string-width 7.2.0 计算中英文列宽。客户端文件生成源码 export7.js，esbuild 打包时 external:./pdf.min.js。
 v8 商业计划书工作室。集成 SlideSpeak/slide-design-skill 的 pitch 设计方法（MIT），使用 PptxGenJS 原生图表与讲者备注、ExcelJS 动态公式、docx 文件。按需调用 World Bank Indicators 与 Crossref REST。参考 https://sequoiacap.com/article/writing-a-business-plan/ 和 https://aws.amazon.com/executive-insights/content/product-management-at-amazon/ 。数据假设请核对。
+
+## 开发与维护
+
+[代码分类、运行与验证](docs/maintenance.md) · [流式读取测试](tests/stream.test.mjs) · [版本比对工具](tools/check.mjs)
