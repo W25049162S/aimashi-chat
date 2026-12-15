@@ -48,12 +48,48 @@ function references(d,m){
 }
 click('settings',()=>show('info'))
 click('manage',()=>id('historyBtn').click())
+const cloudOrigin='https://aimashi-chat-service.steadythrush2.chatgpt.site'
+const onCloud=location.origin===cloudOrigin
+const cloudEndpoint=onCloud?'/chat':cloudOrigin+'/chat'
+let useBufferedPost=false
+function bufferedPost(body,signal,timeout){
+ return new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest()
+   const abort=()=>xhr.abort()
+   if(signal?.aborted)return reject(new Error('已停止'))
+   xhr.open('POST',cloudEndpoint)
+   xhr.timeout=timeout
+   xhr.setRequestHeader('Content-Type','text/plain')
+   xhr.onload=()=>resolve({
+     status:xhr.status,ok:xhr.status>=200&&xhr.status<300,
+     headers:{get:key=>xhr.getResponseHeader(key)},
+     text:async()=>xhr.responseText,json:async()=>JSON.parse(xhr.responseText)
+   })
+   xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject(new Error('连接中断'))
+   xhr.onloadend=()=>signal?.removeEventListener('abort',abort)
+   signal?.addEventListener('abort',abort)
+   xhr.send(body)
+ })
+}
 async function api(path,opts){
  let r
- try { r=await fetch('https://aimashi-chat-service.steadythrush2.chatgpt.site/chat',{...opts,credentials:'omit',redirect:'error',referrerPolicy:'origin'}) }
- catch (err) {
-   if (opts.signal?.aborted) throw err
-   throw Error(navigator.onLine === false ? '设备已离线，请连接网络后重发' : '无法访问云端入口（N1）。请切换 Wi-Fi 或移动数据后重发')
+ const link=document.getElementById('cloudLink')
+ if(link)link.hidden=true
+ try {
+   r=useBufferedPost?await bufferedPost(opts.body,opts.signal,240000):
+     await fetch(cloudEndpoint,{...opts,credentials:'same-origin',redirect:'error',referrerPolicy:'origin'})
+ } catch(err){
+   if(opts.signal?.aborted)throw err
+   if(navigator.onLine===false)throw Error('设备已离线，请连接网络后重发')
+   // Invalid empty payload tests POST reachability without calling the model.
+   const probe=await bufferedPost('{}',opts.signal,5500).catch(()=>null)
+   if(opts.signal?.aborted)throw err
+   if(probe?.status===400){
+     useBufferedPost=!useBufferedPost
+     throw Error('已切换连接方式，请重新发送（N2）')
+   }
+   if(!onCloud&&link)link.hidden=false
+   throw Error(probe?.status===403?'云端拒绝了当前连接（403）':onCloud?'当前网络无法连接聊天服务（N1 云端）':'无法跨站连接聊天服务（N1 网页）')
  }
  if(!r.ok)throw Error(({424:'未检索到资料，请换关键词或关闭联网后再试',400:'当前模型无法处理此内容，图片请尝试 Kimi',413:'附件或上下文过大，请新建对话或减少附件',429:'服务商暂时繁忙，请稍后重试',403:'当前网络访问受限，请换个网络重试'})[r.status]||'服务暂不可用，请稍后再试')
  return r

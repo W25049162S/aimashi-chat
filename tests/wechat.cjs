@@ -18,6 +18,11 @@ async function test(ua,mode){
  w.alert=msg=>{throw Error(msg)}
  if(mode==='hang')w.indexedDB={open:()=>({})}
  let requests=0
+ w.XMLHttpRequest=class{
+   open(method,url){this.url=url}
+   setRequestHeader(){}
+   send(body){assert.equal(body,'{}');this.onerror();this.onloadend()}
+ }
  w.fetch=async(url,opts)=>{
    requests++
    if(mode==='fail')throw new TypeError('Network')
